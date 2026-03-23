@@ -1,0 +1,8 @@
+{
+  "name": "deep-research",
+  "version": "1.0.0",
+  "description": "Multi-perspective deep research plugin for Claude Code: 7 AI researchers investigate topics in parallel across product, UX, tech, best practices, academic, historical, and social media perspectives.",
+  "author": { "name": "Hayes Zhang" },
+  "homepage": "https://github.com/Hayes-Zhang/deep-research",
+  "license": "MIT"
+}
