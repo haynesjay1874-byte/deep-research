@@ -1,26 +1,26 @@
-# Deep Research — 多视角深度研究插件
+# Deep Research — 面向产品战略的多视角研究插件
 
-> A [Claude Code](https://docs.anthropic.com/en/docs/claude-code) plugin that orchestrates 7 AI research agents to investigate any topic in parallel — across product, UX, tech, best practices, academic, historical, and social media perspectives. Each finding is cross-validated across perspectives for higher confidence. **[English section below.](#english)**
+> A [Claude Code](https://docs.anthropic.com/en/docs/claude-code) plugin for product strategy research. 7 AI researchers investigate product decisions in parallel — across product, UX, tech, best practices, academic, historical, and social media perspectives, then cross-validate findings. **[English below.](#english)**
 
 ---
 
 ## 这是什么？
 
-Deep Research 是一个 [Claude Code](https://docs.anthropic.com/en/docs/claude-code) 插件，它会同时启动 **7 个 AI 研究员**，从不同专业视角并行调研任何主题。
+Deep Research 是一个 [Claude Code](https://docs.anthropic.com/en/docs/claude-code) 插件，专为**产品战略思考**设计。它会同时启动 **7 个 AI 研究员**，从不同专业视角并行调研你的产品问题。
 
-不是给你一个单一视角的回答，而是一份**多维度交叉验证**的深度研究报告。
+做产品决策时，单一视角容易产生盲区。这个插件帮你同时获得产品、交互、技术、行业实践、学术、历史、社交媒体 7 个维度的交叉验证，让你在做"做不做"、"怎么做"、"先做什么"这类决策时有更全面的依据。
 
 ### 7 个研究视角
 
-| 视角 | 关注领域 |
-|------|---------|
-| 🟢 产品设计与PM | 用户需求、竞品分析、PMF 验证、产品策略 |
-| 🟣 交互设计 | 交互模式、信息架构、可用性原则、设计系统 |
-| 🔵 技术方案 | 技术选型、API 设计、开源实现、性能考量 |
-| 🔷 行业最佳实践 | 头部公司做法、设计系统实践、产品迭代过程 |
-| 🟡 学术研究 | HCI 论文、AI/ML 研究、认知科学、用户行为实验 |
-| 🔴 历史科技产品 | 产品形态演化、失败教训、技术范式转移规律 |
-| ⬜ 社交媒体观察 | Twitter/X 讨论、Reddit 社区、Hacker News 评论 |
+| 视角 | 回答什么产品问题 |
+|------|----------------|
+| 🟢 产品设计与PM | 该不该做？给谁用？PMF 在哪？竞品怎么定义的？ |
+| 🟣 交互设计 | 交互怎么设计？信息架构怎么组织？体验上的坑在哪？ |
+| 🔵 技术方案 | 技术上能不能做？用什么架构？有没有开源方案？ |
+| 🔷 行业最佳实践 | 头部公司怎么做的？踩过什么坑？设计系统怎么演进的？ |
+| 🟡 学术研究 | 学术界怎么看？有没有实验数据支撑？认知科学怎么说？ |
+| 🔴 历史科技产品 | 历史上类似的产品怎么演化的？失败的教训是什么？ |
+| ⬜ 社交媒体观察 | 用户真实反馈是什么？Twitter/Reddit/HN 上怎么讨论的？ |
 
 ## 架构设计
 
@@ -84,10 +84,10 @@ claude plugin add ./deep-research
 # 启动 Claude Code
 claude
 
-# 使用 /deep 命令
-/deep "AI agent 产品设计模式"
-/deep "实时语音对话交互设计"
-/deep "RAG vs 微调在企业场景的对比"
+# 使用 /deep 命令研究产品问题
+/deep "实时语音对话的交互应该怎么设计？"
+/deep "AI agent 产品的形态演化趋势"
+/deep "笔记工具市场还有没有机会？切入点是什么？"
 ```
 
 ### 执行流程
@@ -181,7 +181,7 @@ deep-research/
 
 ## English
 
-Deep Research is a [Claude Code](https://docs.anthropic.com/en/docs/claude-code) plugin that orchestrates **7 AI research agents** to investigate any topic from multiple professional perspectives simultaneously. Instead of a single-perspective answer, you get a comprehensive, cross-validated research report.
+Deep Research is a [Claude Code](https://docs.anthropic.com/en/docs/claude-code) plugin designed for **product strategy research**. It orchestrates **7 AI research agents** to investigate product decisions from multiple professional perspectives simultaneously, then cross-validates findings for higher-confidence conclusions.
 
 ### The 7 Perspectives
 
@@ -213,7 +213,7 @@ claude plugin add ./deep-research
 
 ```bash
 claude
-/deep "your research topic here"
+/deep "How should real-time voice AI interaction be designed?"
 ```
 
 ### Output Formats
