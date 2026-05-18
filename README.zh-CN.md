@@ -77,27 +77,27 @@ claude
 flowchart LR
     U([👤 你]) -- "/deep topic" --> L[🎯 Team Lead]
 
-    L -. 并行起 8 个 .-> P[🟢 产品]
-    L -. .-> X[🟣 UX]
-    L -. .-> T[🔵 技术]
-    L -. .-> R[🩵 最佳实践]
-    L -. .-> A[🟡 学术]
-    L -. .-> H[🔴 历史]
-    L -. .-> S[⬜ 社交]
-    L -. .-> C[🟠 Critic]
+    L -- "并行起 8 个" --> P[🟢 产品]
+    L --> X[🟣 UX]
+    L --> T[🔵 技术]
+    L --> R[🩵 最佳实践]
+    L --> A[🟡 学术]
+    L --> H[🔴 历史]
+    L --> S[⬜ 社交]
+    L --> C[🟠 Critic]
 
-    P <-- "Hub-and-spoke DM" --> L
-    X <-- "Hub-and-spoke DM" --> L
-    T <-- "Hub-and-spoke DM" --> L
-    R <-- "Hub-and-spoke DM" --> L
-    A <-- "Hub-and-spoke DM" --> L
-    H <-- "Hub-and-spoke DM" --> L
-    S <-- "Hub-and-spoke DM" --> L
+    P -. "DM 关键发现 hub-and-spoke" .-> L
+    X -.-> L
+    T -.-> L
+    R -.-> L
+    A -.-> L
+    H -.-> L
+    S -.-> L
 
     L == "review 请求" ==> C
     C == "Issue Report" ==> L
-    L -. "repair 请求<br/>(转给任何被标记的 researcher)" .-> P
-    L -. .-> T
+    L -. "repair 请求 (转给任何被标记的 researcher)" .-> P
+    L -.-> T
 
     L --> SYN[📊 Synthesizer]
     SYN --> O1[📄 Markdown]

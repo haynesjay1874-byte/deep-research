@@ -77,27 +77,27 @@ The team boots up, you'll see progress notifications, and a full report lands in
 flowchart LR
     U([👤 You]) -- "/deep topic" --> L[🎯 Team Lead]
 
-    L -. spawns 8 in parallel .-> P[🟢 Product]
-    L -. .-> X[🟣 UX]
-    L -. .-> T[🔵 Tech]
-    L -. .-> R[🩵 Practice]
-    L -. .-> A[🟡 Academic]
-    L -. .-> H[🔴 History]
-    L -. .-> S[⬜ Social]
-    L -. .-> C[🟠 Critic]
+    L -- "spawn 8 in parallel" --> P[🟢 Product]
+    L --> X[🟣 UX]
+    L --> T[🔵 Tech]
+    L --> R[🩵 Practice]
+    L --> A[🟡 Academic]
+    L --> H[🔴 History]
+    L --> S[⬜ Social]
+    L --> C[🟠 Critic]
 
-    P <-- "DM hub-and-spoke" --> L
-    X <-- "DM hub-and-spoke" --> L
-    T <-- "DM hub-and-spoke" --> L
-    R <-- "DM hub-and-spoke" --> L
-    A <-- "DM hub-and-spoke" --> L
-    H <-- "DM hub-and-spoke" --> L
-    S <-- "DM hub-and-spoke" --> L
+    P -. "DM findings hub-and-spoke" .-> L
+    X -.-> L
+    T -.-> L
+    R -.-> L
+    A -.-> L
+    H -.-> L
+    S -.-> L
 
     L == "review request" ==> C
     C == "Issue Report" ==> L
-    L -. "repair requests<br/>(to any flagged researcher)" .-> P
-    L -. .-> T
+    L -. "repair request (to any flagged researcher)" .-> P
+    L -.-> T
 
     L --> SYN[📊 Synthesizer]
     SYN --> O1[📄 Markdown]
