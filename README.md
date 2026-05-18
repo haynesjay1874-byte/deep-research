@@ -1,229 +1,246 @@
-# Deep Research — 面向产品战略的多视角研究插件
+<div align="center">
 
-> A [Claude Code](https://docs.anthropic.com/en/docs/claude-code) plugin for product strategy research. 7 AI researchers investigate product decisions in parallel — across product, UX, tech, best practices, academic, historical, and social media perspectives, then cross-validate findings. **[English below.](#english)**
+# `deep-research`
 
----
+**A 7-perspective Agent Team for Claude Code.**
+One product question in. One synthesized report out — researched in parallel, cross-validated, ready for decisions.
 
-## 这是什么？
+<p>
+  <a href="#-quick-start">Quick Start</a> ·
+  <a href="#-how-it-works">How It Works</a> ·
+  <a href="#-the-seven-perspectives">Perspectives</a> ·
+  <a href="#-real-output">Real Output</a> ·
+  <a href="#-customize-your-team">Customize</a> ·
+  <a href="./README.zh-CN.md">中文</a>
+</p>
 
-Deep Research 是一个 [Claude Code](https://docs.anthropic.com/en/docs/claude-code) 插件，专为**产品战略思考**设计。它会同时启动 **7 个 AI 研究员**，从不同专业视角并行调研你的产品问题。
+<p>
+  <img src="https://img.shields.io/badge/Claude%20Code-Plugin-D97757?style=flat-square&logo=anthropic&logoColor=white" alt="Claude Code Plugin"/>
+  <img src="https://img.shields.io/badge/Agents-7%20perspectives-7c3aed?style=flat-square" alt="7 agents"/>
+  <img src="https://img.shields.io/badge/Mode-Agent%20Team-2563eb?style=flat-square" alt="Agent Team"/>
+  <img src="https://img.shields.io/badge/Output-HTML%20%2B%20Markdown%20%2B%20Notion-16a34a?style=flat-square" alt="Output formats"/>
+  <img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License"/>
+  <img src="https://img.shields.io/github/stars/Hayes-Zhang/deep-research?style=flat-square" alt="Stars"/>
+</p>
 
-做产品决策时，单一视角容易产生盲区。这个插件帮你同时获得产品、交互、技术、行业实践、学术、历史、社交媒体 7 个维度的交叉验证，让你在做"做不做"、"怎么做"、"先做什么"这类决策时有更全面的依据。
-
-### 7 个研究视角
-
-| 视角 | 回答什么产品问题 |
-|------|----------------|
-| 🟢 产品设计与PM | 该不该做？给谁用？PMF 在哪？竞品怎么定义的？ |
-| 🟣 交互设计 | 交互怎么设计？信息架构怎么组织？体验上的坑在哪？ |
-| 🔵 技术方案 | 技术上能不能做？用什么架构？有没有开源方案？ |
-| 🔷 行业最佳实践 | 头部公司怎么做的？踩过什么坑？设计系统怎么演进的？ |
-| 🟡 学术研究 | 学术界怎么看？有没有实验数据支撑？认知科学怎么说？ |
-| 🔴 历史科技产品 | 历史上类似的产品怎么演化的？失败的教训是什么？ |
-| ⬜ 社交媒体观察 | 用户真实反馈是什么？Twitter/Reddit/HN 上怎么讨论的？ |
-
-## 架构设计
-
-```
-                        ┌─────────────┐
-                        │  Team Lead  │
-                        │  (协调者)    │
-                        └──────┬──────┘
-                               │
-                     Hub-and-Spoke 通信
-                               │
-        ┌──────┬──────┬───────┼───────┬──────┬──────┐
-        │      │      │       │       │      │      │
-      ┌─┴─┐ ┌─┴─┐ ┌──┴──┐ ┌─┴─┐ ┌──┴──┐ ┌─┴─┐ ┌─┴─┐
-      │ 🟢 │ │ 🟣 │ │ 🔵  │ │ 🔷 │ │ 🟡  │ │ 🔴 │ │ ⬜ │
-      │产品│ │交互│ │技术 │ │实践│ │学术 │ │历史│ │社交│
-      └─┬─┘ └─┬─┘ └──┬──┘ └─┬─┘ └──┬──┘ └─┬─┘ └─┬─┘
-        │      │      │      │      │      │      │
-        └──────┴──────┴──────┴──────┴──────┴──────┘
-                      交叉验证链接
-```
-
-**核心设计决策：**
-
-- **Hub-and-Spoke 通信**：避免 7×7=49 条消息的广播风暴
-- **预设交叉验证对**：每个研究员知道该和谁交叉验证
-- **并行执行**：7 个 agent 在一条消息中同时启动
-- **Agent Team 模式**：使用 Claude Code 的 TeamCreate/SendMessage 实现真正的团队协作，不是简单的并行 subagent
-
-### 交叉验证关系图
-
-```
-产品 product   ←→  交互 ux,  实践 practice
-交互 ux        ←→  产品 product,  学术 academic
-技术 tech      ←→  实践 practice,  学术 academic
-实践 practice  ←→  技术 tech,  产品 product
-学术 academic  ←→  交互 ux,  技术 tech
-历史 history   ←→  实践 practice,  社交 social
-社交 social    ←→  产品 product,  历史 history
-```
-
-## 安装
-
-### 前置条件
-
-- 已安装并配置 [Claude Code](https://docs.anthropic.com/en/docs/claude-code) CLI
-
-### 从源码安装
-
-```bash
-# 克隆仓库
-git clone https://github.com/Hayes-Zhang/deep-research.git
-
-# 安装为 Claude Code 插件
-claude plugin add ./deep-research
-```
-
-## 使用方法
-
-```bash
-# 启动 Claude Code
-claude
-
-# 使用 /deep 命令研究产品问题
-/deep "实时语音对话的交互应该怎么设计？"
-/deep "AI agent 产品的形态演化趋势"
-/deep "笔记工具市场还有没有机会？切入点是什么？"
-```
-
-### 执行流程
-
-1. **理解需求** — 解析研究主题，必要时追问明确方向
-2. **组建团队** — 创建 Agent Team，启动 7 个专业研究员
-3. **并行调研** — 7 个 agent 独立搜索网络，然后交叉验证发现
-4. **综合分析** — Team Lead 汇总洞察，解决矛盾，识别盲区
-5. **交付报告** — 输出 3 种格式的报告：
-   - Markdown（对话中直接展示）
-   - 独立 HTML 文件（暗色/亮色模式、响应式、可打印）
-   - Notion 页面（可选，需要 Notion MCP）
-6. **清理团队** — 优雅关闭所有 agent 并删除团队
-
-## 报告内容
-
-最终综合报告包含：
-
-- **执行摘要** — 2-3 段核心发现总结
-- **关键发现** — 标注支撑视角（如 🟢🔵🔷）和交叉验证状态（✅）
-- **多维度分析** — What / Why / So What / What Next
-- **各视角要点汇总** — 7 个视角的并排对比表
-- **观点交叉分析** — 共识、分歧与盲区
-- **来源列表** — 所有参考资料及 URL
-
-## 示例报告
-
-[`examples/`](./examples/) 目录包含真实的研究产出：
-
-- **[CLI 交互范式研究](./examples/cli-interaction-paradigm/)** — 7 份独立视角报告，研究"CLI 在 AI 时代是倒退还是进化？"展示了每个 agent 独立产出的内容。
-- **[AI Native 笔记设计](./examples/ai-native-notes/)** — 综合报告，研究"AI 原生的笔记/创作工具应该怎么设计？"展示最终交叉验证产出，60+ 来源、14 次交叉验证。
-
-**AI Native 笔记报告的亮点** — 7 个视角达成的核心共识：
-
-> AI Native 不是"给笔记工具加 AI"，而是重新定义人与知识的关系——从"人记录信息"变为"人与 AI 共同思考"。
-
-每条发现都标注了支撑视角（如 🟢🔵🔷）和交叉验证状态（✅），你可以清楚地看到多视角协作如何产出更高置信度的结论。
-
-## 配置
-
-### 模型选择
-
-所有研究员 agent 默认使用 `sonnet`，兼顾效果和成本。你可以修改 `agents/` 下各文件中的 `model` 字段来切换模型。
-
-### Notion 集成（可选）
-
-如果你配置了 Notion MCP server，插件会自动将报告推送到 Notion。没有配置也不影响使用，会优雅跳过。
-
-## 项目结构
-
-```
-deep-research/
-├── .claude-plugin/
-│   └── plugin.json                        # 插件元数据
-├── agents/                                # 7 个研究员 agent 定义
-│   ├── researcher-product.md              # 产品设计与PM
-│   ├── researcher-ux.md                   # 交互设计
-│   ├── researcher-tech.md                 # 技术方案
-│   ├── researcher-practice.md             # 行业最佳实践
-│   ├── researcher-academic.md             # 学术研究
-│   ├── researcher-history.md              # 历史科技产品
-│   └── researcher-social.md               # 社交媒体观察
-├── commands/
-│   └── deep.md                            # /deep 命令主流程
-├── examples/                              # 真实研究产出示例
-│   ├── cli-interaction-paradigm/          # 案例 1：7 份分视角报告
-│   └── ai-native-notes/                  # 案例 2：综合报告
-├── README.md
-└── LICENSE
-```
-
-## 自定义
-
-### 添加新视角
-
-1. 在 `agents/` 下按现有模式创建新的 agent 文件
-2. 在 `commands/deep.md` 中添加到研究员列表
-3. 定义它的交叉验证关联对
-
-### 修改搜索策略
-
-每个 agent 文件中都有"搜索策略"部分，列出了推荐的搜索来源。修改这些内容可以聚焦到不同的领域或地区。
-
-## 协议
-
-[MIT](./LICENSE)
+</div>
 
 ---
 
-<a id="english"></a>
+> Most "deep research" tools are one researcher polling itself N times.
+> `deep-research` is **seven researchers around one table**, each with a different brain, talking to each other before they hand you the answer.
 
-## English
+## ✨ What you get
 
-Deep Research is a [Claude Code](https://docs.anthropic.com/en/docs/claude-code) plugin designed for **product strategy research**. It orchestrates **7 AI research agents** to investigate product decisions from multiple professional perspectives simultaneously, then cross-validates findings for higher-confidence conclusions.
+Run `/deep "your product question"` in Claude Code. Seven specialist agents spawn in parallel — Product, UX, Tech, Practice, Academic, History, Social — each searching, reading, and forming opinions from their own angle. They cross-validate findings with each other through a hub-and-spoke protocol, then the team lead synthesizes everything into:
 
-### The 7 Perspectives
+- 📄 **Markdown** for copy-paste anywhere
+- 🌐 **Standalone HTML report** with dark/light mode, responsive layout, and printable styles
+- 📔 **Notion page** auto-pushed to your workspace (optional, requires Notion MCP)
 
-| # | Perspective | Focus Areas |
-|---|-------------|-------------|
-| 🟢 | Product & PM | User needs, competitive analysis, PMF validation |
-| 🟣 | UX & Interaction Design | Interaction patterns, information architecture, usability |
-| 🔵 | Technical Architecture | Tech stack, API design, open-source implementations |
-| 🔷 | Industry Best Practices | How top companies do it, design systems, iterations |
-| 🟡 | Academic Research | HCI papers, AI/ML research, cognitive science |
-| 🔴 | Historical Analysis | Product evolution, historical lessons, paradigm shifts |
-| ⬜ | Social Media & Community | Twitter/X, Reddit, Hacker News discussions |
+This plugin is built for **product strategy questions** — "should we build this?", "how should this interaction work?", "is this category still open?" — where single-angle research fails you and you need verified cross-perspective conviction before committing.
 
-### Key Design Decisions
+## 🧠 Why a team, not a pipeline?
 
-- **Hub-and-Spoke** messaging — avoids N×N message explosion
-- **Predefined cross-validation pairs** — each researcher knows which peers to consult
-- **Parallel execution** — all 7 agents launch simultaneously
-- **Agent Team mode** — uses Claude Code's TeamCreate/SendMessage for real collaboration
+|                       | Single-agent Deep Research<br/>(Gemini / OpenAI / Perplexity) | `deep-research` Agent Team        |
+| --------------------- | ------------------------------------------------------------- | --------------------------------- |
+| **Reasoning shape**   | One brain, many queries                                       | Seven brains, one synthesis       |
+| **Coverage**          | Whatever one perspective happens to surface                   | Locked-in coverage across 7 axes  |
+| **Cross-validation**  | None — the model can't disagree with itself                   | Hub-and-spoke peer review         |
+| **Customizable angles** | ❌                                                          | ✅ Add / remove / re-prompt agents |
+| **Output**            | Chat reply                                                    | HTML + Markdown + Notion, on disk |
+| **Where it runs**     | Their cloud                                                   | Your terminal, your files         |
 
-### Install
+Ask Gemini Deep Research about "AI-native note-taking tools" and you get one essay shaped by whatever the model decided to surface. Ask `/deep` the same question and you get an explicit user-need check from `product`, a framework comparison from `tech`, a literature scan from `academic`, and a cautionary tale from `history` about Evernote's 150M-user fall — reconciled by the synthesizer into one report you can act on.
 
-```bash
-git clone https://github.com/Hayes-Zhang/deep-research.git
-claude plugin add ./deep-research
-```
+## 🚀 Quick Start
 
-### Usage
+**Prerequisite**: [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) installed. Optional: [Notion MCP](https://github.com/makenotion/notion-mcp-server) configured if you want reports auto-pushed to Notion.
 
 ```bash
+# 1. Register this repo as a Claude Code plugin marketplace
+claude plugin marketplace add Hayes-Zhang/deep-research
+
+# 2. Install the plugin
+claude plugin install deep-research@deep-research
+
+# 3. Launch Claude Code and run your first research
 claude
 /deep "How should real-time voice AI interaction be designed?"
 ```
 
-### Output Formats
+The team boots up, you'll see progress notifications, and a full report lands in your current directory in roughly 10–20 minutes (depending on topic breadth and search depth).
 
-- **Markdown** — in conversation
-- **Standalone HTML** — dark/light mode, responsive, printable
-- **Notion page** — optional, requires Notion MCP
+## 🏗 How It Works
 
-See [`examples/`](./examples/) for real research outputs.
+```mermaid
+flowchart LR
+    U([👤 You]) -- "/deep topic" --> L[🎯 Team Lead]
 
-### License
+    L -. spawns 7 in parallel .-> P[🟢 Product]
+    L -. .-> X[🟣 UX]
+    L -. .-> T[🔵 Tech]
+    L -. .-> R[🩵 Practice]
+    L -. .-> A[🟡 Academic]
+    L -. .-> H[🔴 History]
+    L -. .-> S[⬜ Social]
 
-[MIT](./LICENSE)
+    P <-- "DM hub-and-spoke" --> L
+    X <-- "DM hub-and-spoke" --> L
+    T <-- "DM hub-and-spoke" --> L
+    R <-- "DM hub-and-spoke" --> L
+    A <-- "DM hub-and-spoke" --> L
+    H <-- "DM hub-and-spoke" --> L
+    S <-- "DM hub-and-spoke" --> L
+
+    L --> SYN[📊 Synthesizer]
+    SYN --> O1[📄 Markdown]
+    SYN --> O2[🌐 Standalone HTML]
+    SYN --> O3[📔 Notion]
+```
+
+**Six-phase lifecycle:**
+
+1. **Understand** — Parse the topic, ask clarifying questions if too vague, decompose into seven angle-specific sub-questions
+2. **Spawn** — Create a Claude Code `Team` (real Agent Team, not isolated subagents), assign one task per researcher, launch all seven in a single parallel message
+3. **Collaborate** — Researchers hit the web independently, then send 2–3 key findings to the team lead, who forwards them to **pre-paired peers** for cross-validation. The pairing is opinionated, not random:
+
+   | Researcher     | Cross-validates with        |
+   | -------------- | --------------------------- |
+   | `product`      | `ux`, `practice`            |
+   | `ux`           | `product`, `academic`       |
+   | `tech`         | `practice`, `academic`      |
+   | `practice`     | `tech`, `product`           |
+   | `academic`     | `ux`, `tech`                |
+   | `history`      | `practice`, `social`        |
+   | `social`       | `product`, `history`        |
+
+   Hub-and-spoke avoids the 7×7 = 49-message broadcast storm a full mesh would produce.
+
+4. **Synthesize** — Lead identifies consensus, contradictions, and blind spots; writes the final report
+5. **Deliver** — HTML + Markdown + (optional) Notion
+6. **Cleanup** — Gracefully shuts down the team
+
+## 🎨 The seven perspectives
+
+Each researcher is a separate agent with its own search strategy, analysis lens, and output template.
+
+| Agent      |    Color    | Focus                                                                                          |
+| ---------- | :---------: | ---------------------------------------------------------------------------------------------- |
+| `product`  | 🟢 green    | User needs, PM lens, competitor functionality, PRD-shaped definitions                          |
+| `ux`       | 🟣 magenta  | Interaction patterns, IA, usability heuristics, design system references                       |
+| `tech`     | 🔵 blue     | Architecture choices, open-source implementations, API design, performance tradeoffs           |
+| `practice` | 🩵 cyan     | What top companies actually shipped, real-world rollouts, design system implementations        |
+| `academic` | 🟡 yellow   | HCI papers, AI/ML research, cognitive science, controlled studies                              |
+| `history`  | 🔴 red      | How this product form evolved, what 2010s/2000s attempts taught us, paradigm-shift patterns    |
+| `social`   | ⬜ white    | Twitter/X discussions, Reddit threads, Hacker News comments, indie blogger takes               |
+
+## 📊 Real output
+
+The [`examples/`](./examples/) directory ships two real research outputs — not contrived demos, actual product investigations Hayes ran during product work.
+
+### 🧠 [AI-native note-taking tools — synthesized report](./examples/ai-native-notes/consolidated-report.md)
+
+> *"AI-native isn't about adding AI to a notes tool — it's about redefining the relationship between humans and knowledge: from 'humans record information' to 'humans and AI think together.'"*
+
+- **60+ sources** cited
+- **14 cross-validations** between perspectives
+- Three consensus findings (each confirmed by 3+ angles): "help you think, not help you record" · "invisible AI" as the first design principle · data model before AI features
+- One contrarian historical warning surfaced by `history` × `practice`: Evernote's 150M-user collapse as a platform-mode death trap
+
+This is the kind of report `/deep` produces. The full file is in the repo — open it before deciding whether this plugin is worth installing.
+
+### 💻 [CLI interaction paradigm — seven per-perspective reports](./examples/cli-interaction-paradigm/)
+
+> *"Is the CLI in the AI era a step backward, or evolution?"*
+
+Seven separate Markdown files, one per researcher, unsynthesized. Useful for understanding what each agent independently produces before the team lead merges them.
+
+## 🧩 Customize your team
+
+The whole point of an Agent Team (vs. a frozen pipeline) is that you swap members in and out.
+
+- **Add a perspective**: drop `agents/researcher-<your-angle>.md` with frontmatter (`name`, `description`, `tools`), wire it into `commands/deep.md`'s researcher table and cross-validation pairs, done.
+- **Remove a perspective**: delete it from the table — the team lead auto-adjusts.
+- **Re-prompt a perspective**: edit the corresponding `agents/researcher-*.md`. Each file is a self-contained system prompt with its own search strategy.
+- **Change the synthesis style**: edit `commands/deep.md` Phase 5 — output structure, writing principles, and HTML / Notion / Markdown templates all live there.
+
+A worked example: the bundled `/deep` ships with a 7-perspective AI-product-design preset, but you could fork it to `5-perspective hardware-startup` (Product / Hardware / Manufacturing / Regulatory / Market) in ~30 minutes.
+
+## ⚙️ Configuration
+
+**Model choice.** All seven agents default to `sonnet` for balance of quality and cost. To switch, edit the `model:` field in each `agents/researcher-*.md`.
+
+**Notion integration (optional).** If you have a Notion MCP server configured, the plugin auto-pushes the final report to your workspace. Without Notion configured, this step gracefully skips.
+
+## 📂 Project structure
+
+```
+deep-research/
+├── .claude-plugin/
+│   └── plugin.json                  # Plugin manifest
+├── agents/                          # 7 researcher agent definitions
+│   ├── researcher-product.md
+│   ├── researcher-ux.md
+│   ├── researcher-tech.md
+│   ├── researcher-practice.md
+│   ├── researcher-academic.md
+│   ├── researcher-history.md
+│   └── researcher-social.md
+├── commands/
+│   └── deep.md                      # /deep command flow
+├── examples/                        # Real research outputs
+│   ├── ai-native-notes/             # Synthesized report
+│   └── cli-interaction-paradigm/    # 7 per-perspective reports
+├── README.md
+├── README.zh-CN.md
+├── CHANGELOG.md
+└── LICENSE
+```
+
+## ⚠️ Known limitations
+
+- **Researcher prompts are Chinese-default.** Claude understands both fine, and you can ask for English reports, but if you read source you'll see most agent system prompts written in Chinese. First-class English prompts are on the Roadmap.
+- **No primary-source enforcement (yet).** Researchers cite sources but don't yet have an adversarial peer who explicitly traces secondhand quotes back to the origin. See the `critic` Roadmap item.
+- **Single round.** If a finding deserves a second pass, re-invoke `/deep` with a narrower topic.
+
+## 🛣 Roadmap
+
+- [ ] `critic` agent — adversarial peer who challenges claims, traces primary sources, flags secondhand drift
+- [ ] Second-round drilling — auto-spawn focused follow-ups on the top-2 high-signal findings from round 1
+- [ ] Perspective pruning — skip angles obviously irrelevant to the topic, saving tokens
+- [ ] First-class English researcher prompts
+- [ ] More verticals — bundled presets for hardware, B2B SaaS, consumer apps
+
+## 🤝 Contributing
+
+Issues, PRs, and forks all welcome. Local development:
+
+```bash
+git clone https://github.com/Hayes-Zhang/deep-research.git
+cd deep-research
+# Edit agents/, commands/, etc.
+# Re-install to test: claude plugin uninstall deep-research && \
+#                     claude plugin marketplace add . && \
+#                     claude plugin install deep-research@deep-research
+```
+
+Style guide: keep researcher prompts under ~200 lines · lead any new perspective with `core question` and `search strategy` · keep each agent's output template self-contained.
+
+## 📜 License
+
+[MIT](./LICENSE) © Hayes Zhang
+
+## 🙏 Credits
+
+- Built on [Claude Code](https://docs.claude.com/en/docs/claude-code/overview), using its `Team` / `Task` / `SendMessage` primitives for real multi-agent coordination
+- Synthesis approach informed by [Anthropic's multi-agent research engineering writeup](https://www.anthropic.com/engineering/built-multi-agent-research-system)
+- Designed to complement — not replace — the single-agent deep-research tools from Google, OpenAI, and Perplexity, by trading raw search depth for explicit, customizable perspective coverage
+
+---
+
+<div align="center">
+  <sub>
+    Built by <a href="https://github.com/Hayes-Zhang">@Hayes-Zhang</a> · ex-ByteDance PM building AI products independently · 公众号「张无常」
+  </sub>
+</div>

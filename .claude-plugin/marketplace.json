@@ -1,0 +1,26 @@
+{
+  "name": "deep-research",
+  "description": "A 7-perspective Agent Team for Claude Code that turns one product question into one synthesized, cross-validated report.",
+  "owner": {
+    "name": "Hayes Zhang",
+    "url": "https://github.com/Hayes-Zhang"
+  },
+  "plugins": [
+    {
+      "name": "deep-research",
+      "description": "7 AI researchers (Product, UX, Tech, Practice, Academic, History, Social) run in parallel, cross-validate findings hub-and-spoke, and synthesize one HTML + Markdown + Notion report.",
+      "version": "1.1.0",
+      "source": "./",
+      "category": "productivity",
+      "keywords": [
+        "agent-team",
+        "multi-agent",
+        "deep-research",
+        "product-strategy",
+        "research-automation"
+      ],
+      "license": "MIT",
+      "homepage": "https://github.com/Hayes-Zhang/deep-research"
+    }
+  ]
+}

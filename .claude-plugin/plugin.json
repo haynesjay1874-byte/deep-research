@@ -1,8 +1,20 @@
 {
   "name": "deep-research",
-  "version": "1.0.0",
-  "description": "Product strategy research plugin for Claude Code: 7 AI researchers investigate product decisions in parallel across product, UX, tech, best practices, academic, historical, and social media perspectives.",
-  "author": { "name": "Hayes Zhang" },
+  "version": "1.1.0",
+  "description": "A 7-perspective Agent Team for Claude Code: Product, UX, Tech, Practice, Academic, History, and Social researchers run in parallel and synthesize one HTML + Markdown + Notion report.",
+  "author": {
+    "name": "Hayes Zhang",
+    "url": "https://github.com/Hayes-Zhang"
+  },
   "homepage": "https://github.com/Hayes-Zhang/deep-research",
-  "license": "MIT"
+  "repository": "https://github.com/Hayes-Zhang/deep-research",
+  "license": "MIT",
+  "keywords": [
+    "agent-team",
+    "multi-agent",
+    "deep-research",
+    "claude-code",
+    "product-strategy",
+    "research-automation"
+  ]
 }
