@@ -131,7 +131,7 @@ Task tool:
 | 1 | deep-research:researcher-product | product | 产品设计与PM | 🟢 |
 | 2 | deep-research:researcher-ux | ux | 交互设计 | 🟣 |
 | 3 | deep-research:researcher-tech | tech | 技术方案 | 🔵 |
-| 4 | deep-research:researcher-practice | practice | 行业最佳实践 | 🔷 |
+| 4 | deep-research:researcher-practice | practice | 行业最佳实践 | 🩵 |
 | 5 | deep-research:researcher-academic | academic | 学术研究 | 🟡 |
 | 6 | deep-research:researcher-history | history | 历史科技产品 | 🔴 |
 | 7 | deep-research:researcher-social | social | 社交媒体与科技观察 | ⬜ |
@@ -229,7 +229,7 @@ SendMessage:
 [2-3 段总结核心发现和结论]
 
 ## 关键发现
-[标注每个发现的支撑视角，如 🟢🔵🔷 表示产品、技术、最佳实践三个视角共同支持]
+[标注每个发现的支撑视角，如 🟢🔵🩵 表示产品、技术、最佳实践三个视角共同支持]
 [标注 ✅ 表示经过交叉验证确认的发现]
 
 ## 多维度分析
@@ -256,7 +256,7 @@ SendMessage:
 - **视觉设计**：使用现代、专业的排版设计，参考学术期刊/咨询报告风格
   - 清晰的标题层级和目录导航
   - 卡片式布局展示各视角要点
-  - 视角颜色编码（🟢🟣🔵🔷🟡🔴⬜ 对应的实际颜色）
+  - 视角颜色编码（🟢🟣🔵🩵🟡🔴⬜ 对应的实际颜色）
   - 来源链接可点击跳转
   - 数据表格排版美观
 - **响应式**：适配桌面和移动设备阅读

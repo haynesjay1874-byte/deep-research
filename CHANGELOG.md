@@ -3,6 +3,21 @@
 All notable changes to `deep-research` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this project loosely tracks SemVer.
 
+## [1.2.0] — 2026-05-18
+
+Internationalized all seven researcher agents. First-class English source code, smarter search strategy.
+
+### Changed
+- **All 7 `agents/researcher-*.md` rewritten in English** as first-class source language. Claude is still fully bilingual at runtime — see "Output language" below.
+- **Output language now follows the user's question.** Ask `/deep` in Chinese → Chinese report; ask in English → English report. Each agent prompt explicitly instructs this.
+- **New three-tier search strategy** in every agent (`Default English → Supplement Chinese with explicit triggers → Never use secondhand translations`). Stops Chinese sources from being used as downstream secondhand transcriptions of English originals; routes Claude to the primary source.
+- **Added R1 (named-object first definition) and R2 (anti AI-slop) writing rules** to each agent — same rules `commands/deep.md` references at the synthesis phase, now enforced one layer earlier.
+- **`commands/deep.md` practice color emoji**: 🔷 → 🩵 (cyan), aligned with the agent frontmatter `color: cyan`.
+- **Frontmatter `description` now includes cross-validation pair** (e.g. `pairs with ux and practice`), making the hub-and-spoke topology self-documenting at the agent level.
+
+### Fixed
+- README claim that prompts are Chinese-default → no longer true; moved off Known limitations.
+
 ## [1.1.0] — 2026-05-18
 
 Documentation overhaul. No runtime behavior changes — same `/deep` command, same seven agents, same outputs.

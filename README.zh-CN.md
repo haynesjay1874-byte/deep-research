@@ -200,7 +200,6 @@ deep-research/
 
 ## ⚠️ 已知限制
 
-- **Researcher prompts 目前是中文为主**。Claude 本来就双语都懂，你也可以让它产出英文报告，但你看源码会发现大部分 agent system prompt 是中文写的。一等公民英文 prompts 在 Roadmap 上。
 - **没有强制的一手来源追溯**。研究员会标注来源，但暂时没有一个对抗性同行 explicit 地把二手引用追溯回源头。见 Roadmap 的 `critic` 项。
 - **单轮**。如果某个发现值得二轮深挖，目前的做法是用更窄的主题再调用一次 `/deep`。
 
@@ -209,7 +208,6 @@ deep-research/
 - [ ] `critic` agent —— 对抗角色，专门挑刺、追一手来源、识别二手转述漂移
 - [ ] 二轮深挖 —— 对第一轮中 top-2 高信号发现自动起针对性的二轮 researcher
 - [ ] 视角剪枝 —— 跳过对主题明显不相关的视角，省 token
-- [ ] 一等公民支持英文 researcher prompts
 - [ ] 更多垂直预设 —— 硬件 / B2B SaaS / 消费产品等场景的内置模板
 
 ## 🤝 Contributing

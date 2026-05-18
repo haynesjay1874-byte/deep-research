@@ -9,7 +9,7 @@
     {
       "name": "deep-research",
       "description": "7 AI researchers (Product, UX, Tech, Practice, Academic, History, Social) run in parallel, cross-validate findings hub-and-spoke, and synthesize one HTML + Markdown + Notion report.",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "source": "./",
       "category": "productivity",
       "keywords": [

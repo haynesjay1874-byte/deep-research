@@ -1,6 +1,6 @@
 {
   "name": "deep-research",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A 7-perspective Agent Team for Claude Code: Product, UX, Tech, Practice, Academic, History, and Social researchers run in parallel and synthesize one HTML + Markdown + Notion report.",
   "author": {
     "name": "Hayes Zhang",

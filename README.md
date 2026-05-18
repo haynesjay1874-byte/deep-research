@@ -200,7 +200,6 @@ deep-research/
 
 ## ⚠️ Known limitations
 
-- **Researcher prompts are Chinese-default.** Claude understands both fine, and you can ask for English reports, but if you read source you'll see most agent system prompts written in Chinese. First-class English prompts are on the Roadmap.
 - **No primary-source enforcement (yet).** Researchers cite sources but don't yet have an adversarial peer who explicitly traces secondhand quotes back to the origin. See the `critic` Roadmap item.
 - **Single round.** If a finding deserves a second pass, re-invoke `/deep` with a narrower topic.
 
@@ -209,7 +208,6 @@ deep-research/
 - [ ] `critic` agent — adversarial peer who challenges claims, traces primary sources, flags secondhand drift
 - [ ] Second-round drilling — auto-spawn focused follow-ups on the top-2 high-signal findings from round 1
 - [ ] Perspective pruning — skip angles obviously irrelevant to the topic, saving tokens
-- [ ] First-class English researcher prompts
 - [ ] More verticals — bundled presets for hardware, B2B SaaS, consumer apps
 
 ## 🤝 Contributing
