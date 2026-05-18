@@ -74,19 +74,35 @@ claude
 ## 🏗 工作原理
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {
+  'primaryColor':'#1f2937','primaryTextColor':'#f9fafb','primaryBorderColor':'#374151',
+  'lineColor':'#9ca3af','fontFamily':'-apple-system, BlinkMacSystemFont, sans-serif'
+}}}%%
 flowchart LR
-    U([👤 你]) -- "/deep topic" --> L[🎯 Team Lead]
+    U([👤 你]):::user
+    L((🎯 Lead)):::hub
+    C{{🟠 Critic}}:::critic
+    SYN[/📊 Synthesizer/]:::syn
+    O1[📄 Markdown]:::out
+    O2[🌐 HTML]:::out
+    O3[📔 Notion]:::out
 
-    L -- "并行起 8 个" --> P[🟢 产品]
-    L --> X[🟣 UX]
-    L --> T[🔵 技术]
-    L --> R[🩵 最佳实践]
-    L --> A[🟡 学术]
-    L --> H[🔴 历史]
-    L --> S[⬜ 社交]
-    L --> C[🟠 Critic]
+    subgraph RESEARCHERS [" 7 个研究员（并行）"]
+        direction TB
+        P[🟢 产品]:::res
+        X[🟣 UX]:::res
+        T[🔵 技术]:::res
+        R[🩵 最佳实践]:::res
+        A[🟡 学术]:::res
+        H[🔴 历史]:::res
+        S[⬜ 社交]:::res
+    end
 
-    P -. "DM 关键发现 hub-and-spoke" .-> L
+    U -->|/deep topic| L
+    L ==>|并行起 7 个| P & X & T & R & A & H & S
+    L -->|起 critic 待命| C
+
+    P -.->|DM 关键发现| L
     X -.-> L
     T -.-> L
     R -.-> L
@@ -94,15 +110,21 @@ flowchart LR
     H -.-> L
     S -.-> L
 
-    L == "review 请求" ==> C
-    C == "Issue Report" ==> L
-    L -. "repair 请求 (转给任何被标记的 researcher)" .-> P
+    L ==>|review 请求| C
+    C ==>|Issue Report| L
+    L -.->|repair 请求| P
     L -.-> T
 
-    L --> SYN[📊 Synthesizer]
-    SYN --> O1[📄 Markdown]
-    SYN --> O2[🌐 独立 HTML]
-    SYN --> O3[📔 Notion]
+    L --> SYN
+    SYN --> O1 & O2 & O3
+
+    classDef user fill:#6b7280,stroke:#374151,color:#fff
+    classDef hub fill:#f97316,stroke:#c2410c,color:#fff,stroke-width:3px
+    classDef res fill:#3b82f6,stroke:#1e40af,color:#fff
+    classDef critic fill:#dc2626,stroke:#991b1b,color:#fff,stroke-width:2px
+    classDef syn fill:#a855f7,stroke:#6b21a8,color:#fff
+    classDef out fill:#16a34a,stroke:#14532d,color:#fff
+    style RESEARCHERS fill:#f9fafb,stroke:#d1d5db,color:#111827
 ```
 
 **七阶段生命周期：**

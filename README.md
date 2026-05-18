@@ -74,19 +74,35 @@ The team boots up, you'll see progress notifications, and a full report lands in
 ## 🏗 How It Works
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {
+  'primaryColor':'#1f2937','primaryTextColor':'#f9fafb','primaryBorderColor':'#374151',
+  'lineColor':'#9ca3af','fontFamily':'-apple-system, BlinkMacSystemFont, sans-serif'
+}}}%%
 flowchart LR
-    U([👤 You]) -- "/deep topic" --> L[🎯 Team Lead]
+    U([👤 You]):::user
+    L((🎯 Lead)):::hub
+    C{{🟠 Critic}}:::critic
+    SYN[/📊 Synthesizer/]:::syn
+    O1[📄 Markdown]:::out
+    O2[🌐 HTML]:::out
+    O3[📔 Notion]:::out
 
-    L -- "spawn 8 in parallel" --> P[🟢 Product]
-    L --> X[🟣 UX]
-    L --> T[🔵 Tech]
-    L --> R[🩵 Practice]
-    L --> A[🟡 Academic]
-    L --> H[🔴 History]
-    L --> S[⬜ Social]
-    L --> C[🟠 Critic]
+    subgraph RESEARCHERS [" 7 Researchers (parallel) "]
+        direction TB
+        P[🟢 Product]:::res
+        X[🟣 UX]:::res
+        T[🔵 Tech]:::res
+        R[🩵 Practice]:::res
+        A[🟡 Academic]:::res
+        H[🔴 History]:::res
+        S[⬜ Social]:::res
+    end
 
-    P -. "DM findings hub-and-spoke" .-> L
+    U -->|/deep topic| L
+    L ==>|spawn 7 parallel| P & X & T & R & A & H & S
+    L -->|spawn idle| C
+
+    P -.->|DM findings| L
     X -.-> L
     T -.-> L
     R -.-> L
@@ -94,15 +110,21 @@ flowchart LR
     H -.-> L
     S -.-> L
 
-    L == "review request" ==> C
-    C == "Issue Report" ==> L
-    L -. "repair request (to any flagged researcher)" .-> P
+    L ==>|review request| C
+    C ==>|Issue Report| L
+    L -.->|repair if flagged| P
     L -.-> T
 
-    L --> SYN[📊 Synthesizer]
-    SYN --> O1[📄 Markdown]
-    SYN --> O2[🌐 Standalone HTML]
-    SYN --> O3[📔 Notion]
+    L --> SYN
+    SYN --> O1 & O2 & O3
+
+    classDef user fill:#6b7280,stroke:#374151,color:#fff
+    classDef hub fill:#f97316,stroke:#c2410c,color:#fff,stroke-width:3px
+    classDef res fill:#3b82f6,stroke:#1e40af,color:#fff
+    classDef critic fill:#dc2626,stroke:#991b1b,color:#fff,stroke-width:2px
+    classDef syn fill:#a855f7,stroke:#6b21a8,color:#fff
+    classDef out fill:#16a34a,stroke:#14532d,color:#fff
+    style RESEARCHERS fill:#f9fafb,stroke:#d1d5db,color:#111827
 ```
 
 **Seven-phase lifecycle:**
