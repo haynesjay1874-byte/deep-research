@@ -1,7 +1,7 @@
 {
   "name": "deep-research",
-  "version": "1.2.0",
-  "description": "A 7-perspective Agent Team for Claude Code: Product, UX, Tech, Practice, Academic, History, and Social researchers run in parallel and synthesize one HTML + Markdown + Notion report.",
+  "version": "1.3.0",
+  "description": "A 7-perspective Agent Team + adversarial critic for Claude Code: 7 researchers (Product, UX, Tech, Practice, Academic, History, Social) run in parallel; the critic traces primary sources and tags per-finding confidence; the team lead synthesizes one HTML + Markdown + Notion report.",
   "author": {
     "name": "Hayes Zhang",
     "url": "https://github.com/Hayes-Zhang"

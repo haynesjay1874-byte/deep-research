@@ -2,8 +2,8 @@
 
 # `deep-research`
 
-**A 7-perspective Agent Team for Claude Code.**
-One product question in. One synthesized report out — researched in parallel, cross-validated, ready for decisions.
+**A 7-perspective Agent Team + adversarial critic for Claude Code.**
+One product question in. One synthesized report out — researched in parallel, peer-reviewed, and ready for decisions.
 
 <p>
   <a href="#-quick-start">Quick Start</a> ·
@@ -16,7 +16,7 @@ One product question in. One synthesized report out — researched in parallel, 
 
 <p>
   <img src="https://img.shields.io/badge/Claude%20Code-Plugin-D97757?style=flat-square&logo=anthropic&logoColor=white" alt="Claude Code Plugin"/>
-  <img src="https://img.shields.io/badge/Agents-7%20perspectives-7c3aed?style=flat-square" alt="7 agents"/>
+  <img src="https://img.shields.io/badge/Agents-7%20perspectives%20%2B%201%20critic-7c3aed?style=flat-square" alt="8 agents"/>
   <img src="https://img.shields.io/badge/Mode-Agent%20Team-2563eb?style=flat-square" alt="Agent Team"/>
   <img src="https://img.shields.io/badge/Output-HTML%20%2B%20Markdown%20%2B%20Notion-16a34a?style=flat-square" alt="Output formats"/>
   <img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License"/>
@@ -28,11 +28,11 @@ One product question in. One synthesized report out — researched in parallel, 
 ---
 
 > Most "deep research" tools are one researcher polling itself N times.
-> `deep-research` is **seven researchers around one table**, each with a different brain, talking to each other before they hand you the answer.
+> `deep-research` is **seven researchers around one table — plus a critic who refuses to let them lie.** Each brain a different angle; the critic traces every cited source back to the primary; the lead synthesizes what survives.
 
 ## ✨ What you get
 
-Run `/deep "your product question"` in Claude Code. Seven specialist agents spawn in parallel — Product, UX, Tech, Practice, Academic, History, Social — each searching, reading, and forming opinions from their own angle. They cross-validate findings with each other through a hub-and-spoke protocol, then the team lead synthesizes everything into:
+Run `/deep "your product question"` in Claude Code. Eight specialist agents spawn in parallel — seven domain researchers (Product, UX, Tech, Practice, Academic, History, Social) plus a 🟠 **critic-reviewer** who traces primary sources, flags secondhand drift, and tags per-finding confidence. The seven research; the critic challenges them before the lead synthesizes:
 
 - 📄 **Markdown** for copy-paste anywhere
 - 🌐 **Standalone HTML report** with dark/light mode, responsive layout, and printable styles
@@ -77,13 +77,14 @@ The team boots up, you'll see progress notifications, and a full report lands in
 flowchart LR
     U([👤 You]) -- "/deep topic" --> L[🎯 Team Lead]
 
-    L -. spawns 7 in parallel .-> P[🟢 Product]
+    L -. spawns 8 in parallel .-> P[🟢 Product]
     L -. .-> X[🟣 UX]
     L -. .-> T[🔵 Tech]
     L -. .-> R[🩵 Practice]
     L -. .-> A[🟡 Academic]
     L -. .-> H[🔴 History]
     L -. .-> S[⬜ Social]
+    L -. .-> C[🟠 Critic]
 
     P <-- "DM hub-and-spoke" --> L
     X <-- "DM hub-and-spoke" --> L
@@ -93,16 +94,21 @@ flowchart LR
     H <-- "DM hub-and-spoke" --> L
     S <-- "DM hub-and-spoke" --> L
 
+    L == "review request" ==> C
+    C == "Issue Report" ==> L
+    L -. "repair requests<br/>(to any flagged researcher)" .-> P
+    L -. .-> T
+
     L --> SYN[📊 Synthesizer]
     SYN --> O1[📄 Markdown]
     SYN --> O2[🌐 Standalone HTML]
     SYN --> O3[📔 Notion]
 ```
 
-**Six-phase lifecycle:**
+**Seven-phase lifecycle:**
 
 1. **Understand** — Parse the topic, ask clarifying questions if too vague, decompose into seven angle-specific sub-questions
-2. **Spawn** — Create a Claude Code `Team` (real Agent Team, not isolated subagents), assign one task per researcher, launch all seven in a single parallel message
+2. **Spawn** — Create a Claude Code `Team` (real Agent Team, not isolated subagents), assign one task per teammate, launch **all eight in a single parallel message** (7 researchers + 1 critic; critic starts idle and waits for review request)
 3. **Collaborate** — Researchers hit the web independently, then send 2–3 key findings to the team lead, who forwards them to **pre-paired peers** for cross-validation. The pairing is opinionated, not random:
 
    | Researcher     | Cross-validates with        |
@@ -117,23 +123,33 @@ flowchart LR
 
    Hub-and-spoke avoids the 7×7 = 49-message broadcast storm a full mesh would produce.
 
-4. **Synthesize** — Lead identifies consensus, contradictions, and blind spots; writes the final report
-5. **Deliver** — HTML + Markdown + (optional) Notion
-6. **Cleanup** — Gracefully shuts down the team
+4. **Critic review pass** — Once the seven reports are done, lead asks the 🟠 critic to review them. The critic does **no original research** — only reviews:
+   - **Source verification** — every cited URL actually resolves; primary vs secondhand
+   - **Secondhand-drift detection** — suspicious round numbers, lost qualifiers, anonymous attribution ("industry consensus"), translation drift
+   - **Cross-perspective contradiction** — perspective X claims a fact that perspective Y contradicts
+   - **R1/R2 compliance** — named-object definitions, AI-slop scan
+   - **Confidence tagging** — every finding gets `[High]` / `[Medium]` / `[Low]`
 
-## 🎨 The seven perspectives
+   The critic returns an Issue Report. Lead forwards high-severity issues back to the originating researchers for a targeted repair round (re-search for primary sources, fix numbers, add URLs). Hub-and-spoke is preserved — critic never DMs researchers directly.
 
-Each researcher is a separate agent with its own search strategy, analysis lens, and output template.
+5. **Synthesize** — Lead writes the final report with critic's confidence tags propagated. `✅ [High]` findings can be asserted; `⚠️ [Medium]` keep a hedge; `❓ [Low]` are flagged or omitted.
+6. **Deliver** — HTML + Markdown + (optional) Notion
+7. **Cleanup** — Gracefully shuts down all eight teammates
 
-| Agent      |    Color    | Focus                                                                                          |
-| ---------- | :---------: | ---------------------------------------------------------------------------------------------- |
-| `product`  | 🟢 green    | User needs, PM lens, competitor functionality, PRD-shaped definitions                          |
-| `ux`       | 🟣 magenta  | Interaction patterns, IA, usability heuristics, design system references                       |
-| `tech`     | 🔵 blue     | Architecture choices, open-source implementations, API design, performance tradeoffs           |
-| `practice` | 🩵 cyan     | What top companies actually shipped, real-world rollouts, design system implementations        |
-| `academic` | 🟡 yellow   | HCI papers, AI/ML research, cognitive science, controlled studies                              |
-| `history`  | 🔴 red      | How this product form evolved, what 2010s/2000s attempts taught us, paradigm-shift patterns    |
-| `social`   | ⬜ white    | Twitter/X discussions, Reddit threads, Hacker News comments, indie blogger takes               |
+## 🎨 The team (7 perspectives + 1 critic)
+
+Each teammate is a separate agent with its own system prompt. Seven do research; the eighth reviews.
+
+| Agent       |    Color    | Role                                                                                          |
+| ----------- | :---------: | --------------------------------------------------------------------------------------------- |
+| `product`   | 🟢 green    | User needs, PM lens, competitor functionality, PRD-shaped definitions                         |
+| `ux`        | 🟣 magenta  | Interaction patterns, IA, usability heuristics, design system references                      |
+| `tech`      | 🔵 blue     | Architecture choices, open-source implementations, API design, performance tradeoffs          |
+| `practice`  | 🩵 cyan     | What top companies actually shipped, real-world rollouts, design system implementations       |
+| `academic`  | 🟡 yellow   | HCI papers, AI/ML research, cognitive science, controlled studies                             |
+| `history`   | 🔴 red      | How this product form evolved, what 2010s/2000s attempts taught us, paradigm-shift patterns   |
+| `social`    | ⬜ white    | Twitter/X discussions, Reddit threads, Hacker News comments, indie blogger takes              |
+| `critic`    | 🟠 orange   | **Quality gate, no original research.** Reviews all 7 reports: traces primary sources, flags secondhand drift, finds cross-perspective contradictions, tags `[High]` / `[Medium]` / `[Low]` confidence on every finding |
 
 ## 📊 Real output
 
@@ -169,7 +185,7 @@ A worked example: the bundled `/deep` ships with a 7-perspective AI-product-desi
 
 ## ⚙️ Configuration
 
-**Model choice.** All seven agents default to `sonnet` for balance of quality and cost. To switch, edit the `model:` field in each `agents/researcher-*.md`.
+**Model choice.** All eight agents (7 researchers + critic) default to `sonnet` for balance of quality and cost. To switch, edit the `model:` field in `agents/*.md`.
 
 **Notion integration (optional).** If you have a Notion MCP server configured, the plugin auto-pushes the final report to your workspace. Without Notion configured, this step gracefully skips.
 
@@ -178,17 +194,19 @@ A worked example: the bundled `/deep` ships with a 7-perspective AI-product-desi
 ```
 deep-research/
 ├── .claude-plugin/
-│   └── plugin.json                  # Plugin manifest
-├── agents/                          # 7 researcher agent definitions
+│   ├── plugin.json                  # Plugin manifest
+│   └── marketplace.json             # Marketplace registration
+├── agents/                          # 7 researcher agents + 1 critic
 │   ├── researcher-product.md
 │   ├── researcher-ux.md
 │   ├── researcher-tech.md
 │   ├── researcher-practice.md
 │   ├── researcher-academic.md
 │   ├── researcher-history.md
-│   └── researcher-social.md
+│   ├── researcher-social.md
+│   └── critic-reviewer.md           # 🟠 quality gate
 ├── commands/
-│   └── deep.md                      # /deep command flow
+│   └── deep.md                      # /deep command flow (7 phases)
 ├── examples/                        # Real research outputs
 │   ├── ai-native-notes/             # Synthesized report
 │   └── cli-interaction-paradigm/    # 7 per-perspective reports
@@ -200,12 +218,11 @@ deep-research/
 
 ## ⚠️ Known limitations
 
-- **No primary-source enforcement (yet).** Researchers cite sources but don't yet have an adversarial peer who explicitly traces secondhand quotes back to the origin. See the `critic` Roadmap item.
-- **Single round.** If a finding deserves a second pass, re-invoke `/deep` with a narrower topic.
+- **Single round of original research.** Critic flags problems but only triggers targeted repair on flagged findings, not a fresh round of research. If a topic genuinely deserves a second full pass, re-invoke `/deep` with a narrower scope.
+- **Critic time budget**. The critic review pass adds ~3–8 minutes wall-clock. Total `/deep` time is now roughly 15–30 minutes vs. the pre-critic 10–20.
 
 ## 🛣 Roadmap
 
-- [ ] `critic` agent — adversarial peer who challenges claims, traces primary sources, flags secondhand drift
 - [ ] Second-round drilling — auto-spawn focused follow-ups on the top-2 high-signal findings from round 1
 - [ ] Perspective pruning — skip angles obviously irrelevant to the topic, saving tokens
 - [ ] More verticals — bundled presets for hardware, B2B SaaS, consumer apps

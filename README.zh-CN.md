@@ -2,8 +2,8 @@
 
 # `deep-research`
 
-**给 Claude Code 用的 7 视角 Agent Team。**
-一个产品问题进，一份综合报告出 —— 并行调研、交叉验证、可以直接拿来做决策。
+**给 Claude Code 用的 7 视角 Agent Team + 对抗性 critic。**
+一个产品问题进，一份综合报告出 —— 并行调研、同行评审、可以直接拿来做决策。
 
 <p>
   <a href="#-快速开始">快速开始</a> ·
@@ -16,7 +16,7 @@
 
 <p>
   <img src="https://img.shields.io/badge/Claude%20Code-Plugin-D97757?style=flat-square&logo=anthropic&logoColor=white" alt="Claude Code Plugin"/>
-  <img src="https://img.shields.io/badge/Agents-7%20perspectives-7c3aed?style=flat-square" alt="7 agents"/>
+  <img src="https://img.shields.io/badge/Agents-7%20perspectives%20%2B%201%20critic-7c3aed?style=flat-square" alt="8 agents"/>
   <img src="https://img.shields.io/badge/Mode-Agent%20Team-2563eb?style=flat-square" alt="Agent Team"/>
   <img src="https://img.shields.io/badge/Output-HTML%20%2B%20Markdown%20%2B%20Notion-16a34a?style=flat-square" alt="Output formats"/>
   <img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License"/>
@@ -28,11 +28,11 @@
 ---
 
 > 市面上大多数「Deep Research」工具，本质是**一个研究员自问自答 N 轮**。
-> `deep-research` 是**七个研究员围一张圆桌** —— 每人一颗不同的脑子，彼此辩论之后，再把答案交给你。
+> `deep-research` 是**七个研究员围一张圆桌 + 一个不许他们撒谎的 critic** —— 每人一颗不同的脑子做研究，critic 把每条引用追溯回一手来源，team lead 综合下来的才是你拿到的报告。
 
 ## ✨ 你会得到什么
 
-在 Claude Code 里输入 `/deep "你的产品问题"`。七个专家 agent 并行启动 —— 产品、UX、技术、最佳实践、学术、历史、社交媒体 —— 每个人按自己的视角搜索、阅读、形成观点。他们通过 hub-and-spoke 协议互相交叉验证关键发现，最后由 team lead 综合成：
+在 Claude Code 里输入 `/deep "你的产品问题"`。八个专家 agent 并行启动 —— 七个领域研究员（产品、UX、技术、最佳实践、学术、历史、社交媒体）+ 一个 🟠 **critic-reviewer**（追一手来源、识别二手转述漂移、给每个 finding 打置信度）。七个研究员做调研、critic 挑刺，再由 team lead 综合成：
 
 - 📄 **Markdown** —— 复制粘贴到任何地方
 - 🌐 **独立 HTML 报告** —— 支持暗色 / 亮色模式、响应式、可打印
@@ -77,13 +77,14 @@ claude
 flowchart LR
     U([👤 你]) -- "/deep topic" --> L[🎯 Team Lead]
 
-    L -. 并行起 7 个 .-> P[🟢 产品]
+    L -. 并行起 8 个 .-> P[🟢 产品]
     L -. .-> X[🟣 UX]
     L -. .-> T[🔵 技术]
     L -. .-> R[🩵 最佳实践]
     L -. .-> A[🟡 学术]
     L -. .-> H[🔴 历史]
     L -. .-> S[⬜ 社交]
+    L -. .-> C[🟠 Critic]
 
     P <-- "Hub-and-spoke DM" --> L
     X <-- "Hub-and-spoke DM" --> L
@@ -93,16 +94,21 @@ flowchart LR
     H <-- "Hub-and-spoke DM" --> L
     S <-- "Hub-and-spoke DM" --> L
 
+    L == "review 请求" ==> C
+    C == "Issue Report" ==> L
+    L -. "repair 请求<br/>(转给任何被标记的 researcher)" .-> P
+    L -. .-> T
+
     L --> SYN[📊 Synthesizer]
     SYN --> O1[📄 Markdown]
     SYN --> O2[🌐 独立 HTML]
     SYN --> O3[📔 Notion]
 ```
 
-**六阶段生命周期：**
+**七阶段生命周期：**
 
 1. **理解** —— 解析主题，太模糊就追问，拆解成 7 个视角各自的子问题
-2. **启动** —— 用 Claude Code `Team` API 建团（真正的 Agent Team，不是孤立的 subagent），为每个研究员建一个 task，单条消息并行起 7 个
+2. **启动** —— 用 Claude Code `Team` API 建团（真正的 Agent Team，不是孤立的 subagent），为每个 teammate 建一个 task，**单条消息并行起 8 个**（7 researcher + 1 critic；critic 启动后 idle 等待 review 请求）
 3. **协作** —— 研究员独立调研，然后把 2–3 个关键发现通过 SendMessage 发给 team lead，由 lead 转发给**预设的关联同行**做交叉验证。配对不是随机的，是有讲究的：
 
    | Researcher     | 交叉验证对象                |
@@ -117,23 +123,33 @@ flowchart LR
 
    Hub-and-spoke 避免了全网状结构的 7×7 = 49 条广播风暴。
 
-4. **综合** —— Lead 识别共识 / 矛盾 / 盲点，写最终报告
-5. **交付** —— HTML + Markdown +（可选）Notion
-6. **清理** —— 优雅关闭团队
+4. **Critic 评审** —— 7 份报告完成后，lead 让 🟠 critic 进行同行评审。critic **不做原始研究**，只审查：
+   - **来源验证** —— 每个引用的 URL 是否真的存在、是一手还是二手转述
+   - **二手漂移检测** —— 可疑的整数（"1.5B" vs 实际 150M）、丢失的修饰词、匿名归因（"业界共识"）、翻译漂移
+   - **跨视角矛盾** —— 视角 X 主张的事实，视角 Y 是否反驳
+   - **R1/R2 合规** —— 命名对象定义、AI Slop 扫描
+   - **置信度标签** —— 每个 finding 标 `[High]` / `[Medium]` / `[Low]`
 
-## 🎨 7 个研究员
+   critic 回一份 Issue Report，lead 把 high-severity 问题转发给原 researcher 做定向 repair（重新搜一手来源、修正数字、补 URL）。Hub-and-spoke 保留 —— critic 不直接 DM researcher。
 
-每个研究员是独立 agent，有自己的搜索策略、分析视角、输出模板。
+5. **综合** —— Lead 写最终报告，把 critic 的置信度标签带入：`✅ [High]` finding 可直接断言；`⚠️ [Medium]` 保留 hedge；`❓ [Low]` 标注或省略
+6. **交付** —— HTML + Markdown +（可选）Notion
+7. **清理** —— 优雅关闭全部 8 个 teammate
 
-| Agent      |    颜色      | 关注点                                                              |
-| ---------- | :----------: | ------------------------------------------------------------------- |
-| `product`  | 🟢 green    | 用户需求、PM 视角、竞品功能、PRD 形态的产品定义                     |
-| `ux`       | 🟣 magenta  | 交互模式、信息架构、可用性原则、设计系统参考                        |
-| `tech`     | 🔵 blue     | 架构选型、开源实现、API 设计、性能取舍                              |
-| `practice` | 🩵 cyan     | 头部公司实际怎么做的、上线效果、设计系统落地实践                    |
-| `academic` | 🟡 yellow   | HCI 论文、AI/ML 研究、认知科学、可用性实验                          |
-| `history`  | 🔴 red      | 产品形态演化、2010 年代/2000 年代的尝试经验、技术范式转移规律       |
-| `social`   | ⬜ white    | Twitter/X 讨论、Reddit 帖子、Hacker News 评论、独立科技博客         |
+## 🎨 团队（7 视角 + 1 critic）
+
+每个 teammate 都是独立 agent，有自己的 system prompt。7 个做调研，第 8 个做评审。
+
+| Agent       |    颜色      | 角色                                                              |
+| ----------- | :----------: | ----------------------------------------------------------------- |
+| `product`   | 🟢 green    | 用户需求、PM 视角、竞品功能、PRD 形态的产品定义                   |
+| `ux`        | 🟣 magenta  | 交互模式、信息架构、可用性原则、设计系统参考                      |
+| `tech`      | 🔵 blue     | 架构选型、开源实现、API 设计、性能取舍                            |
+| `practice`  | 🩵 cyan     | 头部公司实际怎么做的、上线效果、设计系统落地实践                  |
+| `academic`  | 🟡 yellow   | HCI 论文、AI/ML 研究、认知科学、可用性实验                        |
+| `history`   | 🔴 red      | 产品形态演化、2010 年代/2000 年代的尝试经验、技术范式转移规律     |
+| `social`    | ⬜ white    | Twitter/X 讨论、Reddit 帖子、Hacker News 评论、独立科技博客       |
+| `critic`    | 🟠 orange   | **质量门，不做原始研究**。审查全部 7 份报告：追一手来源、识别二手漂移、找跨视角矛盾、给每个 finding 标 `[High]` / `[Medium]` / `[Low]` 置信度 |
 
 ## 📊 真实产出
 
@@ -169,7 +185,7 @@ Agent Team 模式（相对于固定流水线）的核心价值就在于：你可
 
 ## ⚙️ 配置
 
-**模型选择**。所有 7 个 agent 默认用 `sonnet`，平衡效果和成本。修改每个 `agents/researcher-*.md` 的 `model:` 字段可切换。
+**模型选择**。所有 8 个 agent（7 researcher + critic）默认用 `sonnet`，平衡效果和成本。修改 `agents/*.md` 的 `model:` 字段可切换。
 
 **Notion 集成（可选）**。如果你配置了 Notion MCP server，插件会自动把最终报告推送到你的 Notion workspace。没配置 Notion 也不影响 —— 这一步会优雅跳过。
 
@@ -178,17 +194,19 @@ Agent Team 模式（相对于固定流水线）的核心价值就在于：你可
 ```
 deep-research/
 ├── .claude-plugin/
-│   └── plugin.json                  # 插件元数据
-├── agents/                          # 7 个研究员 agent 定义
+│   ├── plugin.json                  # 插件元数据
+│   └── marketplace.json             # Marketplace 注册
+├── agents/                          # 7 个研究员 agent + 1 个 critic
 │   ├── researcher-product.md
 │   ├── researcher-ux.md
 │   ├── researcher-tech.md
 │   ├── researcher-practice.md
 │   ├── researcher-academic.md
 │   ├── researcher-history.md
-│   └── researcher-social.md
+│   ├── researcher-social.md
+│   └── critic-reviewer.md           # 🟠 质量门
 ├── commands/
-│   └── deep.md                      # /deep 命令主流程
+│   └── deep.md                      # /deep 命令主流程（7 阶段）
 ├── examples/                        # 真实调研产出
 │   ├── ai-native-notes/             # 综合报告
 │   └── cli-interaction-paradigm/    # 7 份分视角报告
@@ -200,12 +218,11 @@ deep-research/
 
 ## ⚠️ 已知限制
 
-- **没有强制的一手来源追溯**。研究员会标注来源，但暂时没有一个对抗性同行 explicit 地把二手引用追溯回源头。见 Roadmap 的 `critic` 项。
-- **单轮**。如果某个发现值得二轮深挖，目前的做法是用更窄的主题再调用一次 `/deep`。
+- **单轮原始研究**。critic 会标记问题，但仅触发针对性 repair（被标记的 finding），不重启完整的第二轮研究。如果主题真的值得二次全量研究，用更窄的主题再调用一次 `/deep`。
+- **Critic 时间成本**。critic 评审增加约 3–8 分钟 wall-clock。`/deep` 总耗时从加 critic 前的 10–20 分钟变为 15–30 分钟。
 
 ## 🛣 Roadmap
 
-- [ ] `critic` agent —— 对抗角色，专门挑刺、追一手来源、识别二手转述漂移
 - [ ] 二轮深挖 —— 对第一轮中 top-2 高信号发现自动起针对性的二轮 researcher
 - [ ] 视角剪枝 —— 跳过对主题明显不相关的视角，省 token
 - [ ] 更多垂直预设 —— 硬件 / B2B SaaS / 消费产品等场景的内置模板
