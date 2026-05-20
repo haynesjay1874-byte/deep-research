@@ -75,56 +75,57 @@ The team boots up, you'll see progress notifications, and a full report lands in
 
 ```mermaid
 %%{init: {'theme':'base', 'themeVariables': {
-  'primaryColor':'#1f2937','primaryTextColor':'#f9fafb','primaryBorderColor':'#374151',
-  'lineColor':'#9ca3af','fontFamily':'-apple-system, BlinkMacSystemFont, sans-serif'
+  'fontFamily':'-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif',
+  'fontSize':'14px'
 }}}%%
-flowchart LR
-    U([👤 You]):::user
-    L((🎯 Lead)):::hub
-    C{{🟠 Critic}}:::critic
-    SYN[/📊 Synthesizer/]:::syn
-    O1[📄 Markdown]:::out
-    O2[🌐 HTML]:::out
-    O3[📔 Notion]:::out
+flowchart TB
+    User([👤 You]):::user
+    Lead[🎯 Team Lead]:::lead
 
-    subgraph RESEARCHERS [" 7 Researchers (parallel) "]
-        direction TB
-        P[🟢 Product]:::res
-        X[🟣 UX]:::res
-        T[🔵 Tech]:::res
-        R[🩵 Practice]:::res
-        A[🟡 Academic]:::res
-        H[🔴 History]:::res
-        S[⬜ Social]:::res
+    subgraph Research[" 7 Researchers · in parallel "]
+        direction LR
+        P[🟢 Product]:::rGreen
+        X[🟣 UX]:::rMagenta
+        T[🔵 Tech]:::rBlue
+        R[🩵 Practice]:::rCyan
+        A[🟡 Academic]:::rYellow
+        H[🔴 History]:::rRed
+        S[⬜ Social]:::rWhite
+        P ~~~ X ~~~ T ~~~ R ~~~ A ~~~ H ~~~ S
     end
 
-    U -->|/deep topic| L
-    L ==>|spawn 7 parallel| P & X & T & R & A & H & S
-    L -->|spawn idle| C
+    Critic[🟠 Critic Reviewer<br/>trace primary sources<br/>tag ✅ ⚠️ ❓ confidence]:::critic
+    Syn[📊 Synthesizer]:::syn
 
-    P -.->|DM findings| L
-    X -.-> L
-    T -.-> L
-    R -.-> L
-    A -.-> L
-    H -.-> L
-    S -.-> L
+    subgraph Deliverables[" Deliverables "]
+        direction LR
+        MD[📄 Markdown]:::out
+        HTML[🌐 HTML report]:::out
+        NOT[📔 Notion page]:::out
+        MD ~~~ HTML ~~~ NOT
+    end
 
-    L ==>|review request| C
-    C ==>|Issue Report| L
-    L -.->|repair if flagged| P
-    L -.-> T
+    User -->|/deep topic| Lead
+    Lead ==>|spawn 7 in parallel| Research
+    Research ==>|findings| Critic
+    Critic -.->|repair if flagged| Research
+    Critic ==>|approved findings| Syn
+    Syn ==> Deliverables
 
-    L --> SYN
-    SYN --> O1 & O2 & O3
-
-    classDef user fill:#6b7280,stroke:#374151,color:#fff
-    classDef hub fill:#f97316,stroke:#c2410c,color:#fff,stroke-width:3px
-    classDef res fill:#3b82f6,stroke:#1e40af,color:#fff
+    classDef user fill:#64748b,stroke:#334155,color:#fff,stroke-width:2px
+    classDef lead fill:#f97316,stroke:#c2410c,color:#fff,stroke-width:3px
     classDef critic fill:#dc2626,stroke:#991b1b,color:#fff,stroke-width:2px
-    classDef syn fill:#a855f7,stroke:#6b21a8,color:#fff
+    classDef syn fill:#a855f7,stroke:#6b21a8,color:#fff,stroke-width:2px
     classDef out fill:#16a34a,stroke:#14532d,color:#fff
-    style RESEARCHERS fill:#f9fafb,stroke:#d1d5db,color:#111827
+    classDef rGreen fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef rMagenta fill:#f3e8ff,stroke:#a855f7,color:#581c87
+    classDef rBlue fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef rCyan fill:#cffafe,stroke:#0891b2,color:#155e75
+    classDef rYellow fill:#fef9c3,stroke:#ca8a04,color:#713f12
+    classDef rRed fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    classDef rWhite fill:#f8fafc,stroke:#64748b,color:#1e293b
+    style Research fill:#fafafa,stroke:#e5e7eb,color:#0f172a
+    style Deliverables fill:#fafafa,stroke:#e5e7eb,color:#0f172a
 ```
 
 **Seven-phase lifecycle:**
