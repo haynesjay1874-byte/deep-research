@@ -73,60 +73,9 @@ The team boots up, you'll see progress notifications, and a full report lands in
 
 ## 🏗 How It Works
 
-```mermaid
-%%{init: {'theme':'base', 'themeVariables': {
-  'fontFamily':'-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif',
-  'fontSize':'14px'
-}}}%%
-flowchart TB
-    User([👤 You]):::user
-    Lead[🎯 Team Lead]:::lead
-
-    subgraph Research[" 7 Researchers · in parallel "]
-        direction LR
-        P[🟢 Product]:::rGreen
-        X[🟣 UX]:::rMagenta
-        T[🔵 Tech]:::rBlue
-        R[🩵 Practice]:::rCyan
-        A[🟡 Academic]:::rYellow
-        H[🔴 History]:::rRed
-        S[⬜ Social]:::rWhite
-        P ~~~ X ~~~ T ~~~ R ~~~ A ~~~ H ~~~ S
-    end
-
-    Critic[🟠 Critic Reviewer<br/>trace primary sources<br/>tag ✅ ⚠️ ❓ confidence]:::critic
-    Syn[📊 Synthesizer]:::syn
-
-    subgraph Deliverables[" Deliverables "]
-        direction LR
-        MD[📄 Markdown]:::out
-        HTML[🌐 HTML report]:::out
-        NOT[📔 Notion page]:::out
-        MD ~~~ HTML ~~~ NOT
-    end
-
-    User -->|/deep topic| Lead
-    Lead ==>|spawn 7 in parallel| Research
-    Research ==>|findings| Critic
-    Critic -.->|repair if flagged| Research
-    Critic ==>|approved findings| Syn
-    Syn ==> Deliverables
-
-    classDef user fill:#64748b,stroke:#334155,color:#fff,stroke-width:2px
-    classDef lead fill:#f97316,stroke:#c2410c,color:#fff,stroke-width:3px
-    classDef critic fill:#dc2626,stroke:#991b1b,color:#fff,stroke-width:2px
-    classDef syn fill:#a855f7,stroke:#6b21a8,color:#fff,stroke-width:2px
-    classDef out fill:#16a34a,stroke:#14532d,color:#fff
-    classDef rGreen fill:#dcfce7,stroke:#16a34a,color:#14532d
-    classDef rMagenta fill:#f3e8ff,stroke:#a855f7,color:#581c87
-    classDef rBlue fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
-    classDef rCyan fill:#cffafe,stroke:#0891b2,color:#155e75
-    classDef rYellow fill:#fef9c3,stroke:#ca8a04,color:#713f12
-    classDef rRed fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
-    classDef rWhite fill:#f8fafc,stroke:#64748b,color:#1e293b
-    style Research fill:#fafafa,stroke:#e5e7eb,color:#0f172a
-    style Deliverables fill:#fafafa,stroke:#e5e7eb,color:#0f172a
-```
+<p align="center">
+  <img src="./docs/img/architecture.svg" alt="deep-research hub-and-spoke architecture: You → Lead orchestrator → 7 parallel researchers ↔ Critic quality gate → Synthesizer → Markdown / HTML / Notion outputs" width="680"/>
+</p>
 
 **Seven-phase lifecycle:**
 

@@ -73,60 +73,9 @@ claude
 
 ## 🏗 工作原理
 
-```mermaid
-%%{init: {'theme':'base', 'themeVariables': {
-  'fontFamily':'-apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif',
-  'fontSize':'14px'
-}}}%%
-flowchart TB
-    User([👤 你]):::user
-    Lead[🎯 Team Lead]:::lead
-
-    subgraph Research[" 7 个研究员 · 并行 "]
-        direction LR
-        P[🟢 产品]:::rGreen
-        X[🟣 UX]:::rMagenta
-        T[🔵 技术]:::rBlue
-        R[🩵 最佳实践]:::rCyan
-        A[🟡 学术]:::rYellow
-        H[🔴 历史]:::rRed
-        S[⬜ 社交]:::rWhite
-        P ~~~ X ~~~ T ~~~ R ~~~ A ~~~ H ~~~ S
-    end
-
-    Critic[🟠 Critic 审稿员<br/>溯源到一手出处<br/>标 ✅ ⚠️ ❓ 可信度]:::critic
-    Syn[📊 Synthesizer]:::syn
-
-    subgraph Deliverables[" 产出 "]
-        direction LR
-        MD[📄 Markdown]:::out
-        HTML[🌐 HTML 报告]:::out
-        NOT[📔 Notion 页面]:::out
-        MD ~~~ HTML ~~~ NOT
-    end
-
-    User -->|/deep 主题| Lead
-    Lead ==>|并行起 7 个| Research
-    Research ==>|关键发现| Critic
-    Critic -.->|有问题则返修| Research
-    Critic ==>|审核后的发现| Syn
-    Syn ==> Deliverables
-
-    classDef user fill:#64748b,stroke:#334155,color:#fff,stroke-width:2px
-    classDef lead fill:#f97316,stroke:#c2410c,color:#fff,stroke-width:3px
-    classDef critic fill:#dc2626,stroke:#991b1b,color:#fff,stroke-width:2px
-    classDef syn fill:#a855f7,stroke:#6b21a8,color:#fff,stroke-width:2px
-    classDef out fill:#16a34a,stroke:#14532d,color:#fff
-    classDef rGreen fill:#dcfce7,stroke:#16a34a,color:#14532d
-    classDef rMagenta fill:#f3e8ff,stroke:#a855f7,color:#581c87
-    classDef rBlue fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
-    classDef rCyan fill:#cffafe,stroke:#0891b2,color:#155e75
-    classDef rYellow fill:#fef9c3,stroke:#ca8a04,color:#713f12
-    classDef rRed fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
-    classDef rWhite fill:#f8fafc,stroke:#64748b,color:#1e293b
-    style Research fill:#fafafa,stroke:#e5e7eb,color:#0f172a
-    style Deliverables fill:#fafafa,stroke:#e5e7eb,color:#0f172a
-```
+<p align="center">
+  <img src="./docs/img/architecture.svg" alt="deep-research hub-and-spoke architecture: You → Lead orchestrator → 7 parallel researchers ↔ Critic quality gate → Synthesizer → Markdown / HTML / Notion outputs" width="680"/>
+</p>
 
 **七阶段生命周期：**
 
